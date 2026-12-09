@@ -41,7 +41,7 @@ npm run start
 npm run build-dev
 ```
 
-Run the Playwright browser tests locally:
+Run the unit and Playwright browser tests locally (Node.js 22.12 or later in 22.x, 24.x, or 26+):
 
 ```bash
 npm ci
@@ -51,6 +51,7 @@ npm test
 
 The tests run the configuration hub and work item observer in Chromium with mocked Azure
 DevOps host services and field metadata. No Azure DevOps account or deployed extension is needed.
+Run either suite independently with `npm run test:unit` or `npm run test:browser`.
 
 ## About Microsoft DevLabs
 
