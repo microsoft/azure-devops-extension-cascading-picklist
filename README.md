@@ -40,6 +40,18 @@ npm run start
 # Build the extension
 npm run build-dev
 ```
+
+Run the Playwright browser tests locally:
+
+```bash
+npm ci
+npx playwright install chromium --only-shell
+npm test
+```
+
+The tests run the configuration hub and work item observer in Chromium with mocked Azure
+DevOps host services and field metadata. No Azure DevOps account or deployed extension is needed.
+
 ## About Microsoft DevLabs
 
 Microsoft DevLabs is an outlet for experiments from Microsoft, experiments that represent some of the latest ideas around developer tools. Solutions in this
