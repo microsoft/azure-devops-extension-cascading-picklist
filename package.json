@@ -8,6 +8,10 @@
   "scripts": {
     "start": "webpack-dev-server --hot --progress --static ./ --port 44300",
     "build-dev": "webpack --progress --config webpack.dev.config.js",
+    "test": "npm run test:unit && npm run test:browser",
+    "test:unit": "vitest run src",
+    "test:watch": "vitest src",
+    "test:browser": "playwright test",
     "package-dev": "tfx extension create --manifest-globs azure-devops-extension.json --overrides-file configs/dev.json",
     "package-release": "tfx extension create --manifest-globs azure-devops-extension.json --overrides-file configs/release.json",
     "build:release": "webpack --progress",
@@ -28,6 +32,7 @@
     "styled-components": "^6.1.19"
   },
   "devDependencies": {
+    "@playwright/test": "1.61.1",
     "@types/lodash": "^4.17.20",
     "@types/react": "^16.14.65",
     "@types/react-dom": "^16.9.25",
@@ -50,6 +55,7 @@
     "ts-loader": "^9.5.2",
     "typescript": "^5.9.2",
     "typescript-styled-plugin": "^0.18.3",
+    "vitest": "^5.1.2",
     "webpack": "^5.101.0",
     "webpack-cli": "^6.0.1",
     "webpack-dev-server": "^5.2.2"
