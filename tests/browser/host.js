@@ -19,7 +19,7 @@ async function mockAzureDevOps(
     ({ projectId, manifest, values, allowed }) => {
       const saves = [];
       const toasts = [];
-      const filtered = {};
+      const filtered = { ...allowed };
       const dataManager = {
         getValue: async (key, options) => {
           if (key !== `manifest|${projectId}` || options.scopeType !== 'Default') {
@@ -61,6 +61,7 @@ async function mockAzureDevOps(
             getAllowedFieldValues: async (field) => allowed[field],
             getFilteredAllowedFieldValues: async (field) => filtered[field],
             filterAllowedFieldValues: async (field, options) => {
+              await new Promise(resolve => setTimeout(resolve, 50));
               filtered[field] = options;
             },
           },
