@@ -38,7 +38,7 @@ stages:
     steps:
     - task: NodeTool@0
       inputs:
-        versionSpec: '18.x'
+        versionSpec: '24.x'
     - template: build.yml@pipeline-templates
     - template: package.yml@pipeline-templates
       parameters:
@@ -50,7 +50,7 @@ stages:
   dependsOn: Build
   condition: succeeded()
   jobs: 
-  - template: deploy.yml@pipeline-templates
+  - template: .azure-devops/deploy.yml
     parameters:
       environment: 'dev'
       extensionName: $(extensionName)
@@ -64,7 +64,7 @@ stages:
   dependsOn: DeployDev
   condition: succeeded()
   jobs:
-  - template: deploy.yml@pipeline-templates
+  - template: .azure-devops/deploy.yml
     parameters:
       environment: 'test'
       extensionName: $(extensionName)
@@ -78,7 +78,7 @@ stages:
   dependsOn: DeployTest
   condition: succeeded()
   jobs:
-  - template: deploy.yml@pipeline-templates
+  - template: .azure-devops/deploy.yml
     parameters:
       environment: 'public'
       extensionName: $(extensionName)

@@ -133,10 +133,12 @@ class CascadingFieldsService {
     const affectedFields = this.getAffectedFields(changedFieldReferenceName, changedFieldValue);
     const fieldValues = await this.prepareCascadeOptions(affectedFields);
 
-    Object.entries(fieldValues).map(async ([fieldName, fieldValues]) => {
-      await (this.workItemService as any).filterAllowedFieldValues(fieldName, fieldValues);
-      await this.validateFilterOrClean(fieldName);
-    });
+    await Promise.all(
+      Object.entries(fieldValues).map(async ([fieldName, fieldValues]) => {
+        await (this.workItemService as any).filterAllowedFieldValues(fieldName, fieldValues);
+        await this.validateFilterOrClean(fieldName);
+      })
+    );
   }
 }
 
