@@ -41,7 +41,9 @@ npm run start
 npm run build-dev
 ```
 
-Run the unit and Playwright browser tests locally (Node.js 22.12 or later in 22.x, 24.x, or 26+):
+Use Node.js 24 locally (`nvm use`) or a later version supported by the project (`^24.0.0 || >=26.0.0`).
+
+Run the unit and Playwright browser tests locally:
 
 ```bash
 npm ci

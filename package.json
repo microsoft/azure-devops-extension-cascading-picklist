@@ -5,6 +5,9 @@
   "license": "",
   "description": "Extenstion that allows to customize cascading picklists for Azure DevOps.",
   "private": true,
+  "engines": {
+    "node": "^24.0.0 || >=26.0.0"
+  },
   "scripts": {
     "start": "webpack-dev-server --hot --progress --static ./ --port 44300",
     "build-dev": "webpack --progress --config webpack.dev.config.js",
