@@ -1,0 +1,121 @@
+parameters:
+- name: environment
+  type: string
+- name: extensionVisibility
+  type: string
+  default: 'private'
+- name: extensionName
+  type: string
+- name: marketplaceConnectedServiceName
+  type: string
+- name: publisherId
+  type: string
+- name: publicExtensionName
+  type: string
+- name: updateTaskVersion
+  type: boolean
+  default: false
+- name: extensionId
+  type: string
+  default: ''
+- name: repositoryName
+  type: string
+  default: ''
+
+jobs:
+- deployment:
+  variables:
+  - group: ${{ parameters.environment }}
+  - name: 'marketplaceServiceConnection'
+    value: '84645cfd-95a8-4fcc-bb6a-d8e35e3d699d'
+  pool:
+    vmImage: 'ubuntu-latest'
+  environment: ${{ parameters.environment }}
+  strategy:
+    runOnce:
+      deploy:
+        steps:
+        - download: current
+          artifact: drop
+        - task: TfxInstaller@5
+          inputs:
+            version: 'v0.x'
+            checkLatest: true
+
+        - ${{ if eq(parameters.updateTaskVersion, true) }}:
+          - task: QueryAzureDevOpsExtensionVersion@5
+            inputs:
+              connectTo: 'AzureRM'
+              connectedServiceNameAzureRM: 'SecurePublishMarketplaceServiceConnection'
+              publisherId: '${{ parameters.publisherId }}'
+              ${{ if not(parameters.extensionId) }}:
+                extensionId: '${{ parameters.extensionName }}'
+              ${{ if parameters.extensionId }}:
+                extensionId: '${{ parameters.extensionId }}'
+              ${{ if ne(parameters.environment, 'public') }}:
+                extensionTag: '-${{ parameters.environment }}'
+                extensionName: '${{ parameters.publicExtensionName }} (${{ parameters.environment }})'
+              versionAction: 'Patch'
+              setBuildNumber: 'true'
+            continueOnError: true
+
+        - task: PublishAzureDevOpsExtension@5
+          name: publishExtension
+          displayName: 'Publish Extension version-$(Build.BuildNumber) to ${{ parameters.environment }}'
+          inputs:
+            connectTo: 'AzureRM'
+            connectedServiceNameAzureRM: 'SecurePublishMarketplaceServiceConnection'
+            fileType: vsix
+            ${{ if eq(parameters.environment, 'dev') }}:
+              vsixFile: '$(Pipeline.Workspace)/drop/${{ parameters.extensionName }}-dev.vsix'
+            ${{ if ne(parameters.environment, 'dev') }}:
+              vsixFile: '$(Pipeline.Workspace)/drop/${{ parameters.extensionName }}-release.vsix'
+            publisherId: ${{ parameters.publisherId }}
+            ${{ if not(parameters.extensionId) }}:
+              extensionId: '${{ parameters.extensionName }}'
+            ${{ if parameters.extensionId }}:
+              extensionId: '${{ parameters.extensionId }}'
+            ${{ if ne(parameters.environment, 'public') }}:
+              extensionTag: '-${{ parameters.environment }}'
+              extensionName: '${{ parameters.publicExtensionName }} (${{ parameters.environment }})'
+              shareWith: '$(shareWith)'
+            ${{ if eq(parameters.environment, 'public') }}:
+              extensionName: '${{ parameters.publicExtensionName }}'
+            extensionVersion: '$(Build.BuildNumber)'
+            extensionVisibility: ${{ parameters.extensionVisibility }}
+            noWaitValidation: true
+            ${{ if eq(parameters.updateTaskVersion, true) }}:
+              updateTasksVersion: true
+              updateTasksVersionType: 'patch'
+
+        - task: IsAzureDevOpsExtensionValid@5
+          displayName: 'Validate the extension on the marketplace'
+          inputs:
+            connectTo: 'AzureRM'
+            connectedServiceNameAzureRM: 'SecurePublishMarketplaceServiceConnection'
+            method: 'vsix'
+            # Declared task outputs are scoped to the publishing step's name.
+            vsixFile: '$(publishExtension.Extension.OutputPath)'
+
+        - ${{ if parameters.repositoryName }}:
+          - task: GitHubRelease@1
+            displayName: 'GitHub release'
+            inputs:
+              gitHubConnection: 'DevLabs Extensions'
+              repositoryName: '${{ parameters.repositoryName }}'
+              target: '$(Build.SourceVersion)'
+              tagSource: 'userSpecifiedTag'
+              tag: 'v$(Build.BuildNumber)'
+              title: 'Release v$(Build.BuildNumber)'
+              ${{ if eq(parameters.environment, 'dev') }}:
+                action: 'create'
+                isDraft: true
+                changeLogCompareToRelease: 'lastFullRelease'
+                changeLogType: 'commitBased'
+              ${{ if eq(parameters.environment, 'test') }}:
+                action: 'edit'
+                isPreRelease: true
+                addChangeLog: false
+              ${{ if eq(parameters.environment, 'public') }}:
+                action: 'edit'
+                addChangeLog: false
