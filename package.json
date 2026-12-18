@@ -22,7 +22,8 @@
     "package": "tfx extension create --manifest-globs azure-devops-extension.json",
     "gallery-publish": "tfx extension publish --rev-version",
     "clean": "rimraf ./dist && rimraf ./*.vsix",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "check:lockfile": "node -e \"const l=require('fs').readFileSync('package-lock.json','utf8'); if(l.includes('registry.npmjs.org')) { console.error('Bad registry in package-lock.json'); process.exit(1); }\""
   },
   "dependencies": {
     "azure-devops-extension-api": "^4.258.0",
